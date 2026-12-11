@@ -7,6 +7,19 @@
   </head>
   <body>
     <div class="wrapper">
+      <h1>Login</h1>
+      <form action="login.php" method="POST">
+        <label for="user_id">Enter your account #</label><br>
+        <input type="text" name="user_id" id="user_id" required><br>
+
+        <label for="username">Enter your username</label><br>
+        <input type="text" name="username" id="username" required><br>
+
+        <label for="password">Enter your password</label><br>
+        <input type="password" name="password" id="password" required><br>
+
+        <input type="submit" name="submit" value="Submit">
+      </form>
     </div>
   </body>
 </html>
