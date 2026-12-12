@@ -7,6 +7,40 @@
   </head>
   <body>
     <div class="wrapper">
+      <a href="./profile.html">Back</a>
+      <h1>My Accounts</h1><br>
+      <table id="accountInfo" style="border:1px;">
+        <tr>
+          <td id="accountGeneralInfoCol">
+            <p id="accountType">$ACCOUNT_TYPE</p><br>
+            <p id="accountId">$ACCOUNT_ID</p>
+          </td>
+          <td id="accountBalanceCol">
+            <p id="accountBalance">$ACCOUNT_BALANCE</p>
+          </td>
+        </tr>
+      </table><br>
+      <a href="./transfer.html">Make a transfer</a><br>
+      <table id="transfers">
+        <tr>
+          <td><h1>History</h1></td>
+          <td colspan="4"><p>Filter from <input type="date" name="startDate" id="startDate"> to <input type="date" name="startDate" id="endDate"></p></td>
+        </tr>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Balance</th>
+        </tr>
+        <tr>
+          <td>$DATE</td>
+          <td>$DESCRIPTION</td>
+          <td>$TYPE</td>
+          <td>$AMOUNT</td>
+          <td>$NEW_BALANCE</td>
+        </tr>
+      </table>
     </div>
   </body>
 </html>
