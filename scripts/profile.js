@@ -10,7 +10,22 @@ $(document).ready(function () {
                 $("#id").html("User id: "+user.user_id);
                 $("#currency").html("Currency: "+user.currency);
                 for(var i=0;i<user.bank_accounts.length;i++){
-                    $("#accountsList").append(`<li><p>${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type} | $BALANCE | <a href="accountDetails.htmlS">Transactions</a></p></li>`);
+                    var account=user.bank_accounts[i];
+                    $.ajax({
+                        type: "POST",
+                        url: `data/transactions_${account.bank_account_id}.json`,
+                        data: account,
+                        async:false,
+                        success: function (response) {
+                            response=JSON.parse(response);
+                            var balance=response.opening_balance;
+                            for(var j=0;j<response.transactions.length;j++){
+                                if(response.transactions[j].transaction_type=="withdrawal")balance-=response.transactions[j].amount;
+                                else balance+=response.transactions[j].amount;
+                            }
+                            $("#accountsList").append(`<li><p>${account.bank_account_id} | ${account.account_type} | $ ${balance.toFixed(2)} | <a href="accountDetails.html">Transactions</a></p></li>`);
+                        }
+                    });
                 }
             }
         );
