@@ -1,6 +1,6 @@
 function checkLoginToken(){
 //*
-document.cookie="loggedInUser=4444";
+    document.cookie="loggedInUser=4444";
 //*/
     if(!document.cookie.includes("loggedInUser")){ 
         window.location.replace("login.html");
