@@ -1,0 +1,15 @@
+.wrapper{
+    --palette-light:#adcd7d;
+    --palette-medium:#78a232;
+    --palette-heavy:#476900;
+    background-color:var(--palette-heavy);
+    color:var(--palette-light);
+}
+input{
+    background-color:var(--palette-medium);
+    color:var(--palette-light);
+    :hover{
+        background-color:var(--palette-light);
+        color:var(--palette-medium);
+    }
+}

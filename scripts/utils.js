@@ -11,20 +11,7 @@ document.cookie="loggedInUser=4444";
     return true;
 }
 
-var Profile=function(id){
-    /**
-     * TODO
-     * Required fields
-     * user_id
-     * username
-     * account_status
-     * currency
-     * bank_accounts{
-     *  bank_account_id
-     *  account_type
-     *  currency
-     * }
-     */
+var User=function(id){
     this.user_id=id;
     this.username="$USERNAME";
     this.account_status="$ACCOUNT_STATUS";
@@ -52,4 +39,14 @@ var Profile=function(id){
             // TODO proper hanlding
             console.log("failed to find account with id: "+id);
         });
+}
+function getLoggedInUser(){
+    return document.cookie.split("=")[1];
+}
+function calculateBalance(account){
+    var balance=account.opening_balance
+    for(var transactionNum=0;transactionNum<account.transactions.length;transactionNum++){
+        if(account.transactions[transactionNum].transaction_type=="withdrawal")balance-=account.transactions[transactionNum].amount;
+        else balance+=account.transactions[transactionNum].amount;
+    }
 }
