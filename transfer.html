@@ -10,7 +10,7 @@
       <h1>Make a transaction</h1>
       <div id="transaction">
           <label for="amountBox">Amount to transfer: </label>
-        <input type="number" id="amountBox">
+        <input type="number" id="amountBox" min="0" oninput="validity.valid||(value='');" step="0.01">
         <label for="accountFrom">Choose an account to tranfer from: </label>
         <select id="accountFrom">
         </select>

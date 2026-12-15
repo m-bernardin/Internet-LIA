@@ -41,11 +41,11 @@ var Profile=function(id){
             this.account_status=data.account_status;
             this.currency=data.currency;
             data.bank_accounts.foreach((account,index)=>{
-                this.bank_accounts.push({
+                /*this.bank_accounts.push({
                     account.bank_account_id,
                     data.account_type,
                     data.currency
-                });
+                });*/
             });
         })
         .fail(function(){
