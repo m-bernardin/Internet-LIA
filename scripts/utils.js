@@ -49,4 +49,5 @@ function calculateBalance(account){
         if(account.transactions[transactionNum].transaction_type=="withdrawal")balance-=account.transactions[transactionNum].amount;
         else balance+=account.transactions[transactionNum].amount;
     }
+    return balance;
 }

@@ -4,21 +4,32 @@ jq(function ($) {
     if(checkLoginToken()){
         var id=document.cookie.split("=")[1];
         var user;
-        var request=$.get("data/profile_"+id+".json",
+        jq.get("data/profile_"+id+".json",
             function (data, textStatus, jqXHR) {
                 user=JSON.parse(data);
                 for(var i=0;i<user.bank_accounts.length;i++){
                     var option=`<option value="${user.bank_accounts[i].bank_account_id}/${user.bank_accounts[i].account_type}">${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
-                    $("#accountFrom").append(option);
-                    $("#accountTo").append(option);
+                    jq("#accountFrom").append(option);
+                    jq("#accountTo").append(option);
                 }
             }
         );
         $("#submit").click(function(){
-            var accountFrom=$("#accountFrom").val();
-            var accountTo=$("#accountTo").val();
+            var accountFrom=jq("#accountFrom").val();
+            var accountTo=jq("#accountTo").val();
+            var amount=jq("#amountBox").val();
+            console.log(amount);
             var confirmation=Math.floor((Math.random()+1000)*1000);
-            window.location.href = `transferConfirm.html?from=${accountFrom}+to=${accountTo}+code=${confirmation}`
+            jq.get("data/transactions_"+accountFrom.split("/")[0]+".json",
+            function (data) {
+                var from=JSON.parse(data);
+                var fromBalance=calculateBalance(from)-amount;
+                jq.get("data/transactions_"+accountTo.split("/")[0]+".json",function (data2) {
+                    var to=JSON.parse(data2);
+                    var toBalance=Number(calculateBalance(to)+amount);
+                    window.location.href = `transferConfirm.html?from=${accountFrom}+fromBalance=${fromBalance.toFixed(2)}+to=${accountTo}+toBalance=${toBalance.toFixed(2)}+code=${confirmation}`
+                });
         })
-    }
+    })
+}   
 });

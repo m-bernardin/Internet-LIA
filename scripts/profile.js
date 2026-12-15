@@ -1,18 +1,18 @@
 jq=$.noConflict();
-jq(document).ready(function () {
+jq(function ($) {
     console.log("ready");
     if(checkLoginToken()){
         var id=document.cookie.split("=")[1];
         var user;
-        var request=$.get("data/profile_"+id+".json",
+        jq.get("data/profile_"+id+".json",
             function (data, textStatus, jqXHR) {
                 user=JSON.parse(data);
-                $("#welcome").html("Welcome "+user.username+"!");
-                $("#id").html("User id: "+user.user_id);
-                $("#currency").html("Currency: "+user.currency);
+                jq("#welcome").html("Welcome "+user.username+"!");
+                jq("#id").html("User id: "+user.user_id);
+                jq("#currency").html("Currency: "+user.currency);
                 for(var i=0;i<user.bank_accounts.length;i++){
                     var account=user.bank_accounts[i];
-                    $.ajax({
+                    jq.ajax({
                         type: "POST",
                         url: `data/transactions_${account.bank_account_id}.json`,
                         data: account,
@@ -24,7 +24,7 @@ jq(document).ready(function () {
                                 if(response.transactions[j].transaction_type=="withdrawal")balance-=response.transactions[j].amount;
                                 else balance+=response.transactions[j].amount;
                             }
-                            $("#accountsList").append(`<li><p>${account.bank_account_id} | ${account.account_type} | $ ${balance.toFixed(2)} | <a href="accountDetails.html">Transactions</a></p></li>`);
+                            jq("#accountsList").append(`<li><p>${account.bank_account_id} | ${account.account_type} | $ ${balance.toFixed(2)} | <a href="accountDetails.html?id=${account.bank_account_id}">Transactions</a></p></li>`);
                         }
                     });
                 }
