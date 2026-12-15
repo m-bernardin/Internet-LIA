@@ -1,11 +1,11 @@
 var allTransactions;
 $(document).ready(function(){
-    if(checkLoginToken()){
+    //if(checkLoginToken()){
         var location=window.location.href;
         var params=location.split("?")[1];
         var accountId;
         if(params.split("=")[0]=="id")accountId=params.split("=")[1];
-        var url="data/transactions_"+id+".json";
+        var url="data/transactions_"+accountId+".json";
         $.ajax({
             method:"POST",
             url:url,
@@ -13,18 +13,18 @@ $(document).ready(function(){
             dataType:"json"
         })
             .done(function(data){
-                if(verifyUser(accountId)){
-                    $("#accountType").text()=getAccountType(accountId);
-                    $("#accountId").text()=accountId;
-                    $("#accountBalance").text()=calculateBalance(data);
+                //if(verifyUser(accountId)){
+                    //$("#accountType").text(getAccountType(accountId));
+                    $("#accountId").text(accountId);
+                    $("#accountBalance").text(calculateBalance(data).toFixed(2));
                     allTransactions=data.transactions.sort();
                     loadTransactions();
-                }
-                else rejectUser();
+                //}
+                //else rejectUser();
             });
         $("#startDate").attr("onchange","loadTransactions();");
         $("#endDate").attr("onchange","loadTransactions();");
-    }
+    //}
 });
 
 function loadTransactions(){
@@ -52,11 +52,11 @@ function loadTransactions(){
 function clearTransactions(){
     var startDate=$("#startDate").val();
     var endDate=$("#endDate").val();
-    $("#transfers").clear();
+    $("#transfers").empty();
     var titleRow=$("<tr>");
     var titleCol=$("<td>");
     var titleText=$("<h1>");
-    titleText.text()=History;
+    titleText.text(History);
     titleCol.append(titleText);
     titleRow.append(titleCol);
     
@@ -116,6 +116,7 @@ function verifyUser(accountId){
         });
 }
 function getAccountType(accountId){
+    var url="data/profile_"+getLoggedInUser()+".json";
     $.ajax({
         method:"POST",
         url:url,
