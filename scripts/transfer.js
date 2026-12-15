@@ -1,7 +1,7 @@
 jq=$.noConflict();
 jq(function ($) {
-    var hasDefault=false;
-    var defaultId;
+    var params=new URLSearchParams(window.location.search);
+    var defaultId=params.get("accountId");
     if(checkLoginToken()){
         var id=document.cookie.split("=")[1];
         var user;
@@ -9,7 +9,8 @@ jq(function ($) {
             function (data, textStatus, jqXHR) {
                 user=JSON.parse(data);
                 for(var i=0;i<user.bank_accounts.length;i++){
-                    var option=`<option value="${user.bank_accounts[i].bank_account_id}/${user.bank_accounts[i].account_type}">${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
+                    if(defaultId==null||defaultId!=user.bank_accounts[i].bank_account_id) var option=`<option value="${user.bank_accounts[i].bank_account_id}/${user.bank_accounts[i].account_type}">${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
+                    else var option=`<option value="${user.bank_accounts[i].bank_account_id}/${user.bank_accounts[i].account_type}" selected>${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
                     jq("#accountFrom").append(option);
                     jq("#accountTo").append(option);
                 }

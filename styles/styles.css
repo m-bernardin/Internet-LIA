@@ -34,3 +34,6 @@ a:hover{
     color:var(--palette-medium);
     border-color:var(--palette-medium);
 }
+table,th,td{
+    border:1px solid var(--palette-light);
+}

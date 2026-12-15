@@ -1,6 +1,7 @@
 <html>
   <head>
     <title>GrinchBank | Make a Transfer</title>
+    <link rel="icon" type="image/x-icon" href="santa.png">
     <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
     <script src="./scripts/utils.js"></script>
     <script src="./scripts/transfer.js"></script>
@@ -15,12 +16,15 @@
       <div id="transaction">
           <label for="amountBox">Amount to transfer: </label>
         <input type="number" id="amountBox" min="0" oninput="validity.valid||(value='');" step="0.01">
+        <br>
         <label for="accountFrom">Choose an account to tranfer from: </label>
         <select id="accountFrom">
         </select>
+        <br>
         <label for="accountTo">Choose an account to tranfer to: </label>
         <select id="accountTo">
         </select>
+        <br>
         <button type="submit" id="submit">Submit</button>
       </div>
       <p id="feedback"></p>
