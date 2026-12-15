@@ -1,7 +1,11 @@
 var allTransactions;
 $(document).ready(function(){
     if(checkLoginToken()){
-        // TODO code to get account
+        var location=window.location.href;
+        var params=location.split("?")[1];
+        var accountId;
+        if(params.split("=")[0]=="id")accountId=params.split("=")[1];
+        var url="data/transactions_"+id+".json";
         $.ajax({
             method:"POST",
             url:url,
@@ -9,18 +13,23 @@ $(document).ready(function(){
             dataType:"json"
         })
             .done(function(data){
-                // TODO logic to verify user
-                // TODO logic to get account type
-                $("#accountType").text()="";
-                $("#accountId").text()=data.bank_account_id;
-                $("#accountBalance").text()=calculateBalance(data);
-                allTransactions=data.transactions.sort();
-                loadTransactions();
+                if(verifyUser(accountId)){
+                    $("#accountType").text()=getAccountType(accountId);
+                    $("#accountId").text()=accountId;
+                    $("#accountBalance").text()=calculateBalance(data);
+                    allTransactions=data.transactions.sort();
+                    loadTransactions();
+                }
+                else rejectUser();
             });
+        $("#startDate").attr("onchange","loadTransactions();");
+        $("#endDate").attr("onchange","loadTransactions();");
     }
 });
 
-function loadTransactions(startDate='',endDate=''){
+function loadTransactions(){
+    var startDate=$("#startDate").val();
+    var endDate=$("#endDate").val();
     if(endDate<startDate)return;
     clearTransactions();
     for(i=0;i<20;++i){
@@ -87,4 +96,42 @@ function clearTransactions(){
     headerRow.append(newBalanceCol);
     
     $("#transfers").append(headerRow);
+}
+function verifyUser(accountId){
+    var url="data/profile_"+getLoggedInUser()+".json";
+    $.ajax({
+        method:"POST",
+        url:url,
+        data:{},
+        dataType:"json"
+    })
+        .done(function(data){
+            data.bank_accounts.foreach((account)=>{
+                if(account.bank_account_id==accountId)return true;
+            })
+            return false;
+        })
+        .fail(function(){
+            return false;
+        });
+}
+function getAccountType(accountId){
+    $.ajax({
+        method:"POST",
+        url:url,
+        data:{},
+        dataType:"json"
+    })
+        .done(function(data){
+            data.bank_accounts.foreach((account)=>{
+                if(account.bank_account_id==accountId){
+                    if(account.account_type=="chequing")return "Chequing";
+                    if(account.account_type=="savings")return "Savings";
+                    return "UNKNOWN_ACCOUNT_TYPE";
+                }
+            })
+        .fail(function(){
+            return "UNKNOWN_ACCOUNT_TYPE";
+        });
+        })
 }
