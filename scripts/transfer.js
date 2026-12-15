@@ -1,6 +1,7 @@
 jq=$.noConflict();
 jq(function ($) {
-    console.log("ready");
+    var hasDefault=false;
+    var defaultId;
     if(checkLoginToken()){
         var id=document.cookie.split("=")[1];
         var user;
@@ -18,18 +19,19 @@ jq(function ($) {
             var accountFrom=jq("#accountFrom").val();
             var accountTo=jq("#accountTo").val();
             var amount=jq("#amountBox").val();
-            console.log(amount);
-            var confirmation=Math.floor((Math.random()+1000)*1000);
-            jq.get("data/transactions_"+accountFrom.split("/")[0]+".json",
-            function (data) {
-                var from=JSON.parse(data);
-                var fromBalance=calculateBalance(from)-amount;
-                jq.get("data/transactions_"+accountTo.split("/")[0]+".json",function (data2) {
-                    var to=JSON.parse(data2);
-                    var toBalance=Number(calculateBalance(to)+amount);
-                    window.location.href = `transferConfirm.html?from=${accountFrom}+fromBalance=${fromBalance.toFixed(2)}+to=${accountTo}+toBalance=${toBalance.toFixed(2)}+code=${confirmation}`
-                });
-        })
+            if(accountFrom!=accountTo){
+                var confirmation=Math.floor((Math.random()+1000)*1000);
+                jq.get("data/transactions_"+accountFrom.split("/")[0]+".json",
+                function (data) {
+                    var from=JSON.parse(data);
+                    var fromBalance=calculateBalance(from)-amount;
+                    jq.get("data/transactions_"+accountTo.split("/")[0]+".json",function (data2) {
+                        var to=JSON.parse(data2);
+                        var toBalance=Number(calculateBalance(to)+amount);
+                        window.location.href = `transferConfirm.html?from=${accountFrom}+fromBalance=${fromBalance.toFixed(2)}+to=${accountTo}+toBalance=${toBalance.toFixed(2)}+code=${confirmation}`
+                    });
+            })
+        }
     })
 }   
 });
