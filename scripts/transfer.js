@@ -8,7 +8,7 @@ jq(function ($) {
             function (data, textStatus, jqXHR) {
                 user=JSON.parse(data);
                 for(var i=0;i<user.bank_accounts.length;i++){
-                    var option=`<option value=${user.bank_accounts[i].bank_account_id}>${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
+                    var option=`<option value="${user.bank_accounts[i].bank_account_id}/${user.bank_accounts[i].account_type}">${user.bank_accounts[i].bank_account_id} | ${user.bank_accounts[i].account_type}</option>`;
                     $("#accountFrom").append(option);
                     $("#accountTo").append(option);
                 }
