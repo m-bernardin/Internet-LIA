@@ -1,4 +1,4 @@
-$("document").ready(function(){
+$(document).ready(function(){
     $("#loginForm").attr("onSubmit","return attemptLogin()");
 });
 function attemptLogin(){
@@ -10,7 +10,7 @@ function attemptLogin(){
         method:"POST",
         url:url,
         data:{},
-        dataType: "json"
+        dataType:"json"
     })
         .done(function(data){
             console.log(data);
