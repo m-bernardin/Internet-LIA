@@ -1,5 +1,4 @@
 $(document).ready(function(){
-    console.log("ran");
     $("#loginForm").on("submit", function (event) {
         event.preventDefault();
         attemptLogin();
@@ -17,7 +16,6 @@ function attemptLogin(){
         dataType:"json"
     })
         .done(function(data){
-            console.log(data);
             if(data.username==username&&data.password==password){
                 document.cookie="loggedInUser="+id;
                 window.location.replace("profile.html");
