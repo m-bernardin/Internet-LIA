@@ -1,15 +1,36 @@
-.wrapper{
+body{
     --palette-light:#adcd7d;
     --palette-medium:#78a232;
     --palette-heavy:#476900;
     background-color:var(--palette-heavy);
     color:var(--palette-light);
+    font-family:'Comic Relief',sans-serif;
 }
-input{
+input,button,select{
     background-color:var(--palette-medium);
     color:var(--palette-light);
-    :hover{
-        background-color:var(--palette-light);
-        color:var(--palette-medium);
-    }
+    font-family:'Comic Relief',sans-serif;
+}
+input:hover,button:hover,select:hover{
+    background-color:var(--palette-light);
+    color:var(--palette-medium);
+}
+a{
+    border-width:2px;
+    border-style:solid;
+    border-color:var(--palette-medium);
+    border-radius:15px;
+    padding-left:7px;
+    padding-right:7px;
+    padding-top:5px;
+    padding-bottom:5px;
+    text-decoration:none;
+    font-family:'Comic Relief',sans-serif;
+}
+a:link,a:visited,a:active{
+    color:var(--palette-light);
+}
+a:hover{
+    color:var(--palette-medium);
+    border-color:var(--palette-medium);
 }
