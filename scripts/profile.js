@@ -1,4 +1,5 @@
-$(document).ready(function () {
+jq=$.noConflict();
+jq(document).ready(function () {
     console.log("ready");
     if(checkLoginToken()){
         var id=document.cookie.split("=")[1];
