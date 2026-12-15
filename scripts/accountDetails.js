@@ -1,4 +1,6 @@
 var allTransactions;
+var balanceHistory;
+var currency;
 $(document).ready(function(){
     if(checkLoginToken()){
         var params=new URLSearchParams(window.location.search);
@@ -12,19 +14,20 @@ $(document).ready(function(){
         })
             .done(async function(data){
                 if(await verifyUser(accountId)){
+                    currency=data.currency;
                     $("#accountInfo").text(await getAccountType(accountId)+" account (#"+accountId+")");
-                    $("#accountBalance").text(calculateBalance(data).toFixed(2)+"$");
+                    $("#accountBalance").text(formatCurrency(calculateBalance(data)));
                     allTransactions=data.transactions.sort((a,b)=>new Date(b.transaction_date)-new Date(a.transaction_date));
+                    calculateBalanceHistory(data);
                     clearTransactions();
                     loadTransactions();
                 }
                 else rejectUser();
             });
         $("#transfers").on("change","#startDate, #endDate",loadTransactions);
-        $("#transferLink").attr("href","./transfer.html?accountId="+accountId+";");
+        $("#transferLink").attr("href","./transfer.html?accountId="+accountId);
     }
 });
-
 function loadTransactions(){
     var startDate=$("#startDate").val();
     var endDate=$("#endDate").val();
@@ -35,13 +38,15 @@ function loadTransactions(){
         let transaction=allTransactions[i];
         if((startDate==''||transaction.transaction_date>=startDate)&&(endDate==''||transaction.transaction_date<=endDate)){
             var transactionRow=$("<tr>");
+            var amountCol;
+            if(transaction.transaction_type=="withdrawal")amountCol=$("<td>").text("("+formatCurrency(transaction.amount)+")");
+            else amountCol=$("<td>").text(formatCurrency(transaction.amount));
             transactionRow.append(
                 $("<td>").text(transaction.transaction_date),
                 $("<td>").text(transaction.description),
                 $("<td>").text(transaction.transaction_type),
-                $("<td>").text(transaction.amount),
-                // TODO make it calculate this
-                $("<td>").text(transaction.balance)
+                amountCol,
+                $("<td>").text(formatCurrency(balanceHistory[i]))
             );
             $("#transfers").append(transactionRow);
             displayed++;
@@ -120,4 +125,19 @@ async function getAccountType(accountId){
     }catch(error){
         return "UNKNOWN_ACCOUNT_TYPE";
     }
+}
+function calculateBalanceHistory(account){
+    balanceHistory=[];
+    var balance=calculateBalance(account);
+    for(var i=account.transactions.length-1;i>=0;i--){
+        balanceHistory[i]=balance;
+        if(account.transactions[i].transaction_type=="withdrawal")balance+=Number(account.transactions[i].amount);
+        else balance-=Number(account.transactions[i].amount);
+    }
+}
+function formatCurrency(num){
+    return new Intl.NumberFormat("en-CA",{
+        style:"currency",
+        currency:currency
+    }).format(num)
 }
