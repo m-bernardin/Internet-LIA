@@ -1,10 +1,10 @@
 var allTransactions;
+var balanceHistory;
+var currency;
 $(document).ready(function(){
-    //if(checkLoginToken()){
-        var location=window.location.href;
-        var params=location.split("?")[1];
-        var accountId;
-        if(params.split("=")[0]=="id")accountId=params.split("=")[1];
+    if(checkLoginToken()){
+        var params=new URLSearchParams(window.location.search);
+        var accountId=params.get("id");
         var url="data/transactions_"+accountId+".json";
         $.ajax({
             method:"POST",
@@ -12,40 +12,44 @@ $(document).ready(function(){
             data:{},
             dataType:"json"
         })
-            .done(function(data){
-                //if(verifyUser(accountId)){
-                    //$("#accountType").text(getAccountType(accountId));
-                    $("#accountId").text(accountId);
-                    $("#accountBalance").text(calculateBalance(data).toFixed(2));
-                    allTransactions=data.transactions.sort();
+            .done(async function(data){
+                if(await verifyUser(accountId)){
+                    currency=data.currency;
+                    $("#accountInfo").text(await getAccountType(accountId)+" account (#"+accountId+")");
+                    $("#accountBalance").text(formatCurrency(calculateBalance(data)));
+                    allTransactions=data.transactions.sort((a,b)=>new Date(b.transaction_date)-new Date(a.transaction_date));
+                    calculateBalanceHistory(data);
+                    clearTransactions();
                     loadTransactions();
-                //}
-                //else rejectUser();
+                }
+                else rejectUser();
             });
-        $("#startDate").attr("onchange","loadTransactions();");
-        $("#endDate").attr("onchange","loadTransactions();");
-    //}
+        $("#transfers").on("change","#startDate, #endDate",loadTransactions);
+        $("#transferLink").attr("href","./transfer.html?accountId="+accountId);
+    }
 });
-
 function loadTransactions(){
     var startDate=$("#startDate").val();
     var endDate=$("#endDate").val();
-    if(endDate<startDate)return;
+    if(startDate!=''&&endDate!=''&&endDate<startDate)return;
     clearTransactions();
-    for(i=0;i<20;++i){
-        if((startDate==''||endDate=='')||(allTransactions[i].date<endDate&&allTransactions[i].data>startDate)){
+    let displayed=0;
+    for(let i=0;i<allTransactions.length&&displayed<20;++i){
+        let transaction=allTransactions[i];
+        if((startDate==''||transaction.transaction_date>=startDate)&&(endDate==''||transaction.transaction_date<=endDate)){
             var transactionRow=$("<tr>");
-            var dateCol=$("<td>");
-            var descriptionCol=$("<td>");
-            var typeCol=$("<td>");
-            var amountCol=$("<td>");
-            var newBalanceCol=$("<td>");
-            transactionRow.append(dateCol);
-            transactionRow.append(descriptionCol);
-            transactionRow.append(typeCol);
-            transactionRow.append(amountCol);
-            transactionRow.append(newBalanceCol);
+            var amountCol;
+            if(transaction.transaction_type=="withdrawal")amountCol=$("<td>").text("("+formatCurrency(transaction.amount)+")");
+            else amountCol=$("<td>").text(formatCurrency(transaction.amount));
+            transactionRow.append(
+                $("<td>").text(transaction.transaction_date),
+                $("<td>").text(transaction.description),
+                $("<td>").text(transaction.transaction_type),
+                amountCol,
+                $("<td>").text(formatCurrency(balanceHistory[i]))
+            );
             $("#transfers").append(transactionRow);
+            displayed++;
         }
     }
 }
@@ -56,7 +60,7 @@ function clearTransactions(){
     var titleRow=$("<tr>");
     var titleCol=$("<td>");
     var titleText=$("<h1>");
-    titleText.text(History);
+    titleText.text("History");
     titleCol.append(titleText);
     titleRow.append(titleCol);
     
@@ -76,18 +80,21 @@ function clearTransactions(){
     endDatePicker.attr("value",endDate);
     
     var datePickerText=$("<p>");
-    datePickerText.html("Filter from "+startDatePicker+" to "+endDatePicker);
+    datePickerText.append("Filter from ");
+    datePickerText.append(startDatePicker);
+    datePickerText.append(" to ");
+    datePickerText.append(endDatePicker);
     datePickerCol.append(datePickerText);
 
     titleRow.append(datePickerCol);
     $("#transfers").append(titleRow);
 
     var headerRow=$("<tr>");
-    var dateCol=$("<th>");
-    var descriptionCol=$("<th>");
-    var typeCol=$("<th>");
-    var amountCol=$("<th>");
-    var newBalanceCol=$("<th>");
+    var dateCol=$("<th>").text("Date");
+    var descriptionCol=$("<th>").text("Description");
+    var typeCol=$("<th>").text("Type");
+    var amountCol=$("<th>").text("Amount");
+    var newBalanceCol=$("<th>").text("Balance");
 
     headerRow.append(dateCol);
     headerRow.append(descriptionCol);
@@ -97,42 +104,40 @@ function clearTransactions(){
     
     $("#transfers").append(headerRow);
 }
-function verifyUser(accountId){
-    var url="data/profile_"+getLoggedInUser()+".json";
-    $.ajax({
-        method:"POST",
-        url:url,
-        data:{},
-        dataType:"json"
-    })
-        .done(function(data){
-            data.bank_accounts.foreach((account)=>{
-                if(account.bank_account_id==accountId)return true;
-            })
-            return false;
-        })
-        .fail(function(){
-            return false;
-        });
+async function verifyUser(accountId){
+    try{
+        var url="data/profile_"+getLoggedInUser()+".json";
+        var data=await $.getJSON(url);
+        return data.bank_accounts.some(account=>account.bank_account_id==accountId);
+    }catch(error){
+        return false;
+    }
 }
-function getAccountType(accountId){
-    var url="data/profile_"+getLoggedInUser()+".json";
-    $.ajax({
-        method:"POST",
-        url:url,
-        data:{},
-        dataType:"json"
-    })
-        .done(function(data){
-            data.bank_accounts.foreach((account)=>{
-                if(account.bank_account_id==accountId){
-                    if(account.account_type=="chequing")return "Chequing";
-                    if(account.account_type=="savings")return "Savings";
-                    return "UNKNOWN_ACCOUNT_TYPE";
-                }
-            })
-        .fail(function(){
-            return "UNKNOWN_ACCOUNT_TYPE";
-        });
-        })
+async function getAccountType(accountId){
+    try{
+        var url="data/profile_"+getLoggedInUser()+".json";
+        var data=await $.getJSON(url);
+        var account=data.bank_accounts.find(account=>account.bank_account_id==accountId);
+        if(!account)return "UNKNOWN_ACCOUNT_TYPE";
+        if(account.account_type=="chequing")return "Chequing";
+        if(account.account_type=="savings")return "Savings";
+        return "UNKNOWN_ACCOUNT_TYPE";
+    }catch(error){
+        return "UNKNOWN_ACCOUNT_TYPE";
+    }
+}
+function calculateBalanceHistory(account){
+    balanceHistory=[];
+    var balance=calculateBalance(account);
+    for(var i=account.transactions.length-1;i>=0;i--){
+        balanceHistory[i]=balance;
+        if(account.transactions[i].transaction_type=="withdrawal")balance+=Number(account.transactions[i].amount);
+        else balance-=Number(account.transactions[i].amount);
+    }
+}
+function formatCurrency(num){
+    return new Intl.NumberFormat("en-CA",{
+        style:"currency",
+        currency:currency
+    }).format(num)
 }
