@@ -3,14 +3,16 @@ function checkLoginToken(){
     document.cookie="loggedInUser=4444";
 //*/
     if(!document.cookie.includes("loggedInUser")){ 
-        window.location.replace("login.html");
-        console.log("returning false");
+        rejectUser();
         return false;
     }
     console.log("returning true");
     return true;
 }
-
+function rejectUser(){
+    window.location.replace("login.html");
+    console.log("returning false");
+}
 var User=function(id){
     this.user_id=id;
     this.username="$USERNAME";
