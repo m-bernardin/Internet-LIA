@@ -19,7 +19,6 @@ function attemptLogin(){
         .done(function(data){
             console.log(data);
             if(data.username==username&&data.password==password){
-                console.log("passed");
                 document.cookie="loggedInUser="+id;
                 window.location.replace("profile.html");
                 return true;
