@@ -2,7 +2,7 @@ jq=$.noConflict();
 jq(function ($) {
     console.log("ready");
     if(checkLoginToken()){
-        var id=document.cookie.split("=")[1];
+        var id=getLoggedInUser();
         var user;
         jq.get("data/profile_"+id+".json",
             function (data, textStatus, jqXHR) {

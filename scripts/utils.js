@@ -3,12 +3,11 @@ function checkLoginToken(){
         rejectUser();
         return false;
     }
-    console.log("returning true");
     return true;
 }
 function rejectUser(){
     window.location.replace("login.html");
-    console.log("returning false");
+    document.cookie="";
 }
 function getLoggedInUser(){
     return document.cookie.split("=")[1];

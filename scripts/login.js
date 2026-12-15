@@ -1,5 +1,9 @@
 $(document).ready(function(){
-    $("#loginForm").attr("onSubmit","return attemptLogin()");
+    console.log("ran");
+    $("#loginForm").on("submit", function (event) {
+        event.preventDefault();
+        attemptLogin();
+    });
 });
 function attemptLogin(){
     let id=$("#userId").val();
@@ -15,7 +19,8 @@ function attemptLogin(){
         .done(function(data){
             console.log(data);
             if(data.username==username&&data.password==password){
-                document.cookie=("loggedInUser="+id);
+                console.log("passed");
+                document.cookie="loggedInUser="+id;
                 window.location.replace("profile.html");
                 return true;
             }
